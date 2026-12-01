@@ -1,6 +1,6 @@
 # V1 design
 
-Terminal prompts call services, which validate inputs and coordinate repositories.
+Terminal prompts and the Tkinter desktop interface call services, which validate inputs and coordinate repositories.
 Repositories receive an open SQLite connection and contain parameterised SQL.
 Services close connections and commit writes before reporting success.
 
@@ -48,3 +48,12 @@ Confirmed overwrites use os.replace. New destinations use atomic hard-link
 creation to reject concurrent path creation. Temporary files are cleaned up on
 failure. Export rejects the database itself as a target. Validation and storage
 failures produce an error message without announcing successful completion.
+
+## Database location
+
+Every entry point uses a single per-user data directory, independent of the
+working directory. Windows uses LOCALAPPDATA, macOS uses Application Support,
+and Linux uses XDG_DATA_HOME or ~/.local/share. SPENDING_TRACKER_DATABASE
+overrides the path for explicit user configuration and isolated subprocess tests.
+The double-click launcher resolves only its source import path from its location.
+Financial records are never bundled with the application.

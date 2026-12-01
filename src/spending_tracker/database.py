@@ -1,8 +1,24 @@
+import os
 import sqlite3
+import sys
 from pathlib import Path
 
 
-DEFAULT_DATABASE_PATH = Path("data") / "spending_tracker.db"
+def get_default_database_path():
+    """Use one per-user database regardless of the current working directory."""
+    override = os.environ.get("SPENDING_TRACKER_DATABASE")
+    if override:
+        return Path(override).expanduser().resolve()
+    if sys.platform == "win32":
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    return base / "StudentSpendingTracker" / "spending_tracker.db"
+
+
+DEFAULT_DATABASE_PATH = get_default_database_path()
 
 DEFAULT_CATEGORIES = [
     ("Groceries", "expense"),

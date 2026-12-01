@@ -14,6 +14,7 @@ def test_complete_terminal_workflow_and_restart(tmp_path):
     expense = services.add_category("Demo expense", "expense", database)
     income = services.add_category("Demo income", "income", database)
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    env["SPENDING_TRACKER_DATABASE"] = str(database)
     env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
 
     def run(*answers):

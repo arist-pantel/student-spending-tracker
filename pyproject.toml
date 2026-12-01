@@ -5,10 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "student-spending-tracker"
 version = "0.1.0"
-description = "A terminal application for tracking student income, expenses, and budgets."
+description = "A desktop and terminal application for student income, expenses, and budgets."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
+
+[project.gui-scripts]
+student-spending-tracker = "spending_tracker.gui:main"
 
 [project.optional-dependencies]
 dev = [
