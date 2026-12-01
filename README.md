@@ -1,65 +1,90 @@
 # Student Spending Tracker
 
-A Python terminal application for tracking student income and expenses.
+A local Python terminal application for student income, spending, and budgets.
+Python 3.11 or later is required. SQLite is included with Python, and there are
+no runtime dependencies.
 
-## Current features
+## Features
 
-- Record income and expenses with a date, category, and optional note.
-- List saved transactions, newest first.
-- Store data locally in SQLite.
-- Validate amounts, dates, and category types.
-- Store money as integer pence to avoid floating-point rounding errors.
+- Add income and expenses with dates, categories, and optional notes.
+- List transactions newest first and combine month, category, and type filters.
+- Edit transactions with a preview and delete them with confirmation.
+- Manage income and expense categories, including renaming and deleting unused categories.
+- Set, update, and remove independent overall and category monthly budgets.
+- Show monthly income, expenses, net cash flow, remaining limits, and overspending.
+- Export all records or a selected month as UTF-8 CSV.
+- Preserve local data across restarts and validate money and calendar dates.
 
-Category management, filtering, editing, deletion, budgets, reports,
-and CSV export are planned.
+## Setup and run on Windows
 
-## Requirements
-
-Python 3.11 or later.
-
-## Setup on Windows
-
-Run these commands from the project root:
+Run from the repository root.
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-```
-
-SQLite support is included with Python.
-
-## Run
-
-```powershell
 .\.venv\Scripts\python.exe -m spending_tracker
 ```
 
-Run from the project root. The application creates its database at
-`data/spending_tracker.db`.
+The editable installation picks up source changes. Activation is optional when
+using the virtual environment executable directly.
 
-## Run tests
+## Using the menus
+
+Dates use YYYY-MM-DD and months use YYYY-MM. Future dates are allowed and count
+in their recorded month. Transactions need positive amounts. Budgets accept zero.
+
+View and filter transactions accepts blank filters for all records. Every
+supplied filter applies together. Category IDs appear in category management.
+
+Edit transaction shows the original and a preview. Enter keeps the existing
+field. Use /clear to remove a note. Changing to a category of the other type
+changes the transaction type. Creation timestamps are preserved.
+
+Overall and category budgets are independent. Missing budgets differ from zero
+limits. Remove a category budget to stop it blocking deletion of an unused category.
+
+CSV export accepts a path such as exports/2026-11.csv. Existing files require
+overwrite confirmation. Rows sort oldest first, then by ID. Columns are
+id,transaction_date,transaction_type,category,amount_gbp,currency,note,created_at.
+Amounts have exactly two decimal places. A temporary file is completed beside
+the destination before publication.
+
+Only y confirms a prompted action. Other answers cancel. Ctrl+C or end of input exits.
+
+## Tests
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Tests use temporary databases rather than personal spending data.
+Tests use temporary databases and synthetic records. Coverage includes data
+integrity, persistence, category management, combined filters, month boundaries,
+editing, independent budgets, reports, CSV quoting, and failure handling.
 
 ## Structure
 
-- `cli.py`: terminal input and output.
-- `database.py`: connections, schema, and initial categories.
-- `repositories.py`: SQL operations.
-- `services.py`: application rules and transaction coordination.
-- `validation.py`: monetary and date validation.
+| Module | Responsibility |
+| --- | --- |
+| cli.py | Terminal prompts, previews, and confirmations |
+| services.py | Validation, business rules, reports, export, and write coordination |
+| repositories.py | Parameterised SQL |
+| database.py | Schema, connections, guards, and default categories |
+| validation.py | Money, dates, months, and display |
 
-Application modules are inside `src/spending_tracker`.
+Modules live in src/spending_tracker. Money uses integer pence to avoid
+floating-point rounding. Reports use Python integers so aggregate totals can
+exceed SQLite's range for an individual amount. See docs/design.md and
+examples/terminal-demo.md for the design and a synthetic walkthrough.
 
 ## Privacy and limitations
 
-Runtime databases and personal exports are excluded from Git.
-Use synthetic data for public examples.
+The relative database path is data/spending_tracker.db, so run from the project
+root. Local databases, exports, caches, and virtual environments are ignored by
+Git. The database stores records locally in plaintext. Use synthetic examples
+for public screenshots.
 
-Version 1 supports one local user and GBP only.
-It does not connect to banks. Budgets and monthly reports are not
-implemented yet.
+V1 supports one local user and GBP. Bank connections, payments, authentication,
+shared accounts, recurring transactions, CSV import, and a GUI are outside its
+scope. SQLite NOCASE has limited Unicode case folding. The terminal assumes a
+single user and does not detect simultaneous edits in other instances.
+Creating a new CSV destination requires a filesystem supporting hard links.

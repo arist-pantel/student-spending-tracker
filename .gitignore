@@ -1,5 +1,7 @@
 # Virtual environment
 .venv/
+venv/
+env/
 
 # Python caches and build output
 __pycache__/
@@ -11,11 +13,19 @@ dist/
 # Test and coverage output
 .pytest_cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
 
 # Private runtime data
 data/
 exports/
+*.csv
+.*.csv.*.tmp
 *.db
 *.db-*
 *.sqlite
@@ -26,6 +36,12 @@ exports/
 
 # Local configuration
 .env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.swp
+*.swo
 
 # Operating system files
 .DS_Store

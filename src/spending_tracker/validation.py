@@ -5,8 +5,8 @@ from datetime import date
 MAX_AMOUNT_PENCE = 9_223_372_036_854_775_807
 
 
-def parse_amount(amount_text):
-    """Convert a positive monetary amount into integer pence."""
+def parse_amount(amount_text, allow_zero=False):
+    """Convert monetary text to integer pence, optionally accepting zero."""
     amount_text = amount_text.strip()
 
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]{1,2})?", amount_text):
@@ -14,7 +14,7 @@ def parse_amount(amount_text):
             "Enter an amount such as 12, 12.50, or 0.99."
         )
 
-    pounds, separator, pence = amount_text.partition(".")
+    pounds, _, pence = amount_text.partition(".")
 
     # Complete a single decimal digit: "5" becomes "50".
     pence = pence.ljust(2, "0")
@@ -27,7 +27,7 @@ def parse_amount(amount_text):
 
     amount_pence = int(digits)
 
-    if amount_pence <= 0:
+    if amount_pence == 0 and not allow_zero:
         raise ValueError("The amount must be greater than zero.")
 
     if amount_pence > MAX_AMOUNT_PENCE:
@@ -49,6 +49,24 @@ def parse_date(date_text):
         raise ValueError("Enter a real calendar date.") from None
 
     return date_text
+
+
+def parse_month(month_text):
+    """Validate a month and return YYYY-MM."""
+    month_text = month_text.strip()
+    parse_date(month_text + "-01")
+    return month_text
+
+
+def month_bounds(month_text):
+    month = parse_month(month_text)
+    year, number = map(int, month.split("-"))
+    # The sentinel sorts after every supported date without creating year 10000.
+    if month == "9999-12":
+        return month + "-01", "9999-12-32"
+    if number == 12:
+        return month + "-01", f"{year + 1:04d}-01-01"
+    return month + "-01", f"{year:04d}-{number + 1:02d}-01"
 
 
 def format_money(amount_pence):

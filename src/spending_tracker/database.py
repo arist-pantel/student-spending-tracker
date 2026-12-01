@@ -162,20 +162,29 @@ def get_connection(database_path=DEFAULT_DATABASE_PATH):
 
 
 def initialise_database(database_path=DEFAULT_DATABASE_PATH):
-    """Create the schema and add any missing default categories."""
+    """Create the schema and seed categories for a new database."""
     connection = get_connection(database_path)
 
     try:
-        connection.executescript("BEGIN;\n" + SCHEMA)
-
-        connection.executemany(
+        # Remember whether the table existed before this startup created it.
+        connection.executescript(
             """
-            INSERT INTO categories (name, transaction_type)
-            VALUES (?, ?)
-            ON CONFLICT (name, transaction_type) DO NOTHING;
-            """,
-            DEFAULT_CATEGORIES,
+            BEGIN IMMEDIATE;
+            CREATE TEMP TABLE category_seed_state AS
+            SELECT NOT EXISTS (
+                SELECT 1 FROM sqlite_master
+                WHERE type = 'table' AND name = 'categories'
+            ) AS needs_defaults;
+            """ + SCHEMA
         )
+
+        if connection.execute(
+            "SELECT needs_defaults FROM category_seed_state;"
+        ).fetchone()[0]:
+            connection.executemany(
+                "INSERT INTO categories (name, transaction_type) VALUES (?, ?);",
+                DEFAULT_CATEGORIES,
+            )
 
         connection.commit()
 
